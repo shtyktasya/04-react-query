@@ -13,7 +13,8 @@ import { fetchMovies } from "../../services/movieService";
 import type { FetchMoviesResponse } from "../../services/movieService";
 import type { Movie } from "../../types/movie";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+
 import { useEffect } from "react";
 
 export default function App() {
@@ -21,11 +22,11 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
 
-  const { data, isLoading, isError } = useQuery<FetchMoviesResponse, Error>({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["movies", query, page],
-    queryFn: () => fetchMovies(query, page),
+    queryFn: (): Promise<FetchMoviesResponse> => fetchMovies(query, page),
     enabled: !!query,
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
   });
   const handleSearch = (newQuery: string) => {
     setQuery(newQuery);
